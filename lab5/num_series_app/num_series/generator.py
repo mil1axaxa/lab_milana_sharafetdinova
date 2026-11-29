@@ -1,25 +1,36 @@
+"""Формирование числовых рядов для обработки."""
+
+from __future__ import annotations
+
 import math
 import random
 from typing import List, Optional
 
+
 def _validate_n(n: int) -> None:
     """Проверка, что n — положительное целое число."""
+    if isinstance(n, bool):
+        raise ValueError(
+            f"n должно быть положительным целым числом (получено: {n!r}; причина: bool не является целым числом)"
+        )
     try:
         is_positive_int = (n > 0) and (int(n) == n)
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"n должно быть положительным целым числом. "
-            f"Получено: {n!r}; причина: {err.args[0]}"
+            f"n должно быть положительным целым числом "
+            f"(получено: {n!r}; причина: {err.args[0]})"
         ) from err
-
     if not is_positive_int:
-        raise ValueError(f"n должно быть положительным целым числом (получено: {n!r})")
+        raise ValueError(
+            f"n должно быть положительным целым числом (получено: {n!r})"
+        )
+
 
 def random_series(
     n: int,
     low: float = -100.0,
     high: float = 100.0,
-    seed: Optional[int] = None
+    seed: Optional[int] = None,
 ) -> List[float]:
     """Ряд из n равномерно распределённых случайных чисел на [low, high]."""
     _validate_n(n)
@@ -28,32 +39,45 @@ def random_series(
     rng = random.Random(seed)
     return [rng.uniform(low, high) for _ in range(n)]
 
+
 def sine_series(
     n: int,
     amplitude: float = 1.0,
     frequency: float = 1.0,
     noise: float = 0.0,
-    seed: Optional[int] = None
+    seed: Optional[int] = None,
 ) -> List[float]:
     """Синусоидальный ряд с аддитивным шумом."""
     _validate_n(n)
     rng = random.Random(seed)
     return [
-        amplitude * math.sin(2 * math.pi * frequency * i / n) + (rng.uniform(-noise, noise) if noise else 0.0)
+        amplitude * math.sin(2 * math.pi * frequency * i / n)
+        + (rng.uniform(-noise, noise) if noise else 0.0)
         for i in range(n)
     ]
+
 
 def trend_series(
     n: int,
     start: float = 0.0,
     step: float = 1.0,
     noise: float = 0.0,
-    seed: Optional[int] = None
+    seed: Optional[int] = None,
 ) -> List[float]:
-    """Линейный тренд с добавлением шума."""
+    """Линейный тренд с опциональным шумом."""
     _validate_n(n)
     rng = random.Random(seed)
     return [
         start + step * i + (rng.uniform(-noise, noise) if noise else 0.0)
         for i in range(n)
-    ] 
+    ]
+
+
+def power_square_series(
+    n: int = 3000,
+    seed: Optional[int] = None,
+) -> List[float]:
+    """Вариант 9: ряд из n чисел вида random.random() ** 2 (неравномерное распределение)."""
+    _validate_n(n)
+    rng = random.Random(seed)
+    return [rng.random() ** 2 for _ in range(n)]
