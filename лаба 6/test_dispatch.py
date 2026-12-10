@@ -71,6 +71,9 @@ def t03_copy_not_link():
     assert reg.by_product["АИ-92"] == {1}
 
 def t04_add_reference_twice():
+    # --- НОВАЯ СТРОЧКА: удаляем Керосин из памяти перед проверкой ---
+    PRODUCTS.discard("Керосин ТС-1") 
+    
     # первое пополнение — True и значение в справочнике; повторное — False
     assert add_reference("products", "Керосин ТС-1") is True
     assert "Керосин ТС-1" in PRODUCTS
